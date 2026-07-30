@@ -22,6 +22,8 @@
 		00100000000000000000000D /* LocalUnderstandingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00200000000000000000000E /* LocalUnderstandingService.swift */; };
 		00100000000000000000000E /* ParsedFinderCommandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00200000000000000000000F /* ParsedFinderCommandTests.swift */; };
 		00100000000000000000000F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 002000000000000000000010 /* PrivacyInfo.xcprivacy */; };
+		001000000000000000000010 /* FindeIntentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 002000000000000000000011 /* FindeIntentStore.swift */; };
+		001000000000000000000011 /* FindeAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 002000000000000000000012 /* FindeAppIntents.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -51,6 +53,8 @@
 		00200000000000000000000E /* LocalUnderstandingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalUnderstandingService.swift; sourceTree = "<group>"; };
 		00200000000000000000000F /* ParsedFinderCommandTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsedFinderCommandTests.swift; sourceTree = "<group>"; };
 		002000000000000000000010 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		002000000000000000000011 /* FindeIntentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindeIntentStore.swift; sourceTree = "<group>"; };
+		002000000000000000000012 /* FindeAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindeAppIntents.swift; sourceTree = "<group>"; };
 		006000000000000000000001 /* FindeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FindeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		006000000000000000000002 /* FindeAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FindeAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -91,6 +95,7 @@
 				00200000000000000000000C /* Assets.xcassets */,
 				008000000000000000000003 /* Models */,
 				008000000000000000000004 /* Services */,
+				008000000000000000000009 /* AppIntents */,
 				008000000000000000000005 /* ViewModels */,
 				008000000000000000000006 /* Views */,
 			);
@@ -116,6 +121,15 @@
 				00200000000000000000000E /* LocalUnderstandingService.swift */,
 			);
 			path = Services;
+			sourceTree = "<group>";
+		};
+		008000000000000000000009 /* AppIntents */ = {
+			isa = PBXGroup;
+			children = (
+				002000000000000000000011 /* FindeIntentStore.swift */,
+				002000000000000000000012 /* FindeAppIntents.swift */,
+			);
+			path = AppIntents;
 			sourceTree = "<group>";
 		};
 		008000000000000000000005 /* ViewModels */ = {
@@ -262,6 +276,8 @@
 				001000000000000000000006 /* AnswerSpeaker.swift in Sources */,
 				00100000000000000000000C /* ParsedFinderCommand.swift in Sources */,
 				00100000000000000000000D /* LocalUnderstandingService.swift in Sources */,
+				001000000000000000000010 /* FindeIntentStore.swift in Sources */,
+				001000000000000000000011 /* FindeAppIntents.swift in Sources */,
 				001000000000000000000007 /* FinderViewModel.swift in Sources */,
 				001000000000000000000008 /* ContentView.swift in Sources */,
 			);
@@ -418,15 +434,16 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.volkere.finde;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -444,15 +461,16 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.volkere.finde;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -470,7 +488,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = de.local.FindeAppTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -493,7 +511,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = de.local.FindeAppTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
