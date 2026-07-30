@@ -8,131 +8,242 @@ struct ContentView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                answerCard
+            ScrollView {
+                VStack(spacing: 20) {
+                    answerCard
 
-                if viewModel.isRecording || !viewModel.liveTranscript.isEmpty {
-                    transcriptCard
-                }
-
-                inputRow
-                microphoneButton
-                microphoneHint
-
-                List {
-                    if !viewModel.searchResults.isEmpty {
-                        Section("Treffer") {
-                            ForEach(viewModel.searchResults) { result in
-                                StoredItemRow(item: result.item, subtitle: "Trefferqualitaet: \(Int(result.score * 100))%")
-                            }
-                        }
+                    if viewModel.isRecording || !viewModel.liveTranscript.isEmpty {
+                        transcriptCard
                     }
 
-                    Section("Gemerkte Dinge") {
-                        if storedItems.isEmpty {
-                            ContentUnavailableView(
-                                "Noch nichts gespeichert",
-                                systemImage: "archivebox",
-                                description: Text("Sag zum Beispiel: Ich habe die Gürtellochpresse im Gartenhaus an der Werkzeugwand abgelegt.")
-                            )
-                        } else {
-                            ForEach(storedItems) { item in
-                                StoredItemRow(item: item, subtitle: item.contextText)
-                            }
-                            .onDelete(perform: deleteItems)
-                        }
-                    }
+                    rememberCard
+                    findCard
+                    typedInputCard
+                    resultsSection
+                    savedItemsSection
                 }
-                .listStyle(.insetGrouped)
+                .padding(.vertical, 16)
             }
-            .padding(.top)
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("Finde")
         }
     }
 
     private var answerCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Label(viewModel.statusMessage, systemImage: viewModel.isRecording ? "waveform" : "checkmark.circle")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
-            }
+        VStack(alignment: .leading, spacing: 12) {
+            Label(viewModel.statusMessage, systemImage: viewModel.isRecording ? "waveform" : "checkmark.circle")
+                .font(.headline)
+                .foregroundStyle(viewModel.isRecording ? .red : .secondary)
 
             Text(viewModel.lastAnswer)
                 .font(.title3)
-                .fontWeight(.medium)
+                .fontWeight(.semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
+
+            Text(viewModel.understandingMode)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
-        .padding()
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(20)
+        .background(.background, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .padding(.horizontal)
     }
 
     private var transcriptCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Live-Transkript")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Ich habe verstanden:")
+                .font(.headline)
             Text(viewModel.liveTranscript.isEmpty ? "Ich hoere zu..." : viewModel.liveTranscript)
+                .font(.title3)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding()
-        .background(Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(20)
+        .background(Color.blue.opacity(0.10), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .padding(.horizontal)
     }
 
-    private var inputRow: some View {
-        HStack {
-            TextField("Ablageort speichern oder fragen", text: $viewModel.inputText, axis: .vertical)
+    private var rememberCard: some View {
+        ActionCard(
+            number: "1",
+            title: "Ort merken",
+            description: "Sprich, wo du einen Gegenstand abgelegt hast.",
+            example: "Beispiel: Die Presse liegt im Gartenhaus.",
+            buttonTitle: viewModel.isRecording && viewModel.recordingMode == .automatic ? "Stoppen und merken" : "Ort per Sprache merken",
+            systemImage: viewModel.isRecording && viewModel.recordingMode == .automatic ? "stop.circle.fill" : "mic.circle.fill",
+            tint: viewModel.isRecording && viewModel.recordingMode == .automatic ? .red : .blue,
+            isDisabled: viewModel.isRecording && viewModel.recordingMode != .automatic
+        ) {
+            viewModel.toggleRecording(modelContext: modelContext, items: storedItems)
+        }
+    }
+
+    private var findCard: some View {
+        ActionCard(
+            number: "2",
+            title: "Etwas suchen",
+            description: "Sprich einfach deine Frage. Finde sucht direkt in deinen gemerkten Dingen.",
+            example: "Beispiel: Wo ist die Presse?",
+            buttonTitle: viewModel.isRecording && viewModel.recordingMode == .question ? "Stoppen und suchen" : "Frage per Sprache stellen",
+            systemImage: viewModel.isRecording && viewModel.recordingMode == .question ? "stop.circle.fill" : "questionmark.circle.fill",
+            tint: viewModel.isRecording && viewModel.recordingMode == .question ? .red : .green,
+            isDisabled: viewModel.isRecording && viewModel.recordingMode != .question
+        ) {
+            viewModel.toggleQuestionRecording(modelContext: modelContext, items: storedItems)
+        }
+    }
+
+    private var typedInputCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Oder eintippen")
+                .font(.title3)
+                .fontWeight(.semibold)
+
+            Text("Das ist im Simulator oft zuverlaessiger als Sprache.")
+                .font(.body)
+                .foregroundStyle(.secondary)
+
+            TextField("Zum Beispiel: Wo ist die Presse?", text: $viewModel.inputText, axis: .vertical)
+                .font(.title3)
                 .textFieldStyle(.roundedBorder)
                 .submitLabel(.done)
                 .onSubmit {
                     submitTypedInput()
                 }
 
-            Button("Senden", action: submitTypedInput)
-                .buttonStyle(.borderedProminent)
-                .disabled(viewModel.inputText.trimmedForStorage.isEmpty)
+            Button(action: submitTypedInput) {
+                Label("Eingabe verarbeiten", systemImage: "arrow.right.circle.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(viewModel.inputText.trimmedForStorage.isEmpty)
         }
+        .padding(20)
+        .background(.background, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .padding(.horizontal)
     }
 
-    private var microphoneButton: some View {
-        Button {
-            viewModel.toggleRecording(modelContext: modelContext, items: storedItems)
-        } label: {
-            Label(
-                viewModel.isRecording ? "Aufnahme stoppen & auswerten" : "Spracheingabe starten",
-                systemImage: viewModel.isRecording ? "stop.circle.fill" : "mic.circle.fill"
-            )
-            .font(.headline)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
+    @ViewBuilder
+    private var resultsSection: some View {
+        if !viewModel.searchResults.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Gefundene Treffer")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .padding(.horizontal)
+
+                ForEach(viewModel.searchResults) { result in
+                    StoredItemRow(item: result.item, subtitle: "Trefferqualitaet: \(Int(result.score * 100))%")
+                        .padding(16)
+                        .background(.background, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .padding(.horizontal)
+                }
+            }
         }
-        .buttonStyle(.borderedProminent)
-        .tint(viewModel.isRecording ? .red : .accentColor)
-        .padding(.horizontal)
     }
 
-    private var microphoneHint: some View {
-        Text(viewModel.isRecording ? "Sprich deinen Satz und tippe danach auf Stoppen, damit Finde ihn verarbeitet." : "Zum Testen im Simulator ist das Textfeld meist zuverlässiger als Sprache.")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal)
+    private var savedItemsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Gemerkte Dinge")
+                .font(.title2)
+                .fontWeight(.bold)
+                .padding(.horizontal)
+
+            if storedItems.isEmpty {
+                VStack(spacing: 10) {
+                    Image(systemName: "archivebox")
+                        .font(.largeTitle)
+                        .foregroundStyle(.secondary)
+                    Text("Noch nichts gespeichert")
+                        .font(.headline)
+                    Text("Tippe auf \"Ort per Sprache merken\" und sage zum Beispiel: Die Presse liegt im Gartenhaus.")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(24)
+                .background(.background, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .padding(.horizontal)
+            } else {
+                ForEach(storedItems) { item in
+                    HStack(alignment: .top, spacing: 12) {
+                        StoredItemRow(item: item, subtitle: item.contextText)
+                        Spacer()
+                        Button(role: .destructive) {
+                            deleteItem(item)
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.title3)
+                        }
+                        .accessibilityLabel("\(item.name) loeschen")
+                    }
+                    .padding(16)
+                    .background(.background, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .padding(.horizontal)
+                }
+            }
+        }
     }
 
     private func submitTypedInput() {
         viewModel.submitTypedInput(modelContext: modelContext, items: storedItems)
     }
 
-    private func deleteItems(at offsets: IndexSet) {
-        for index in offsets {
-            modelContext.delete(storedItems[index])
-        }
-
+    private func deleteItem(_ item: StoredItem) {
+        modelContext.delete(item)
         try? modelContext.save()
+    }
+}
+
+private struct ActionCard: View {
+    let number: String
+    let title: String
+    let description: String
+    let example: String
+    let buttonTitle: String
+    let systemImage: String
+    let tint: Color
+    let isDisabled: Bool
+    let action: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Text(number)
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .foregroundStyle(.white)
+                    .frame(width: 42, height: 42)
+                    .background(tint, in: Circle())
+
+                Text(title)
+                    .font(.title2)
+                    .fontWeight(.bold)
+            }
+
+            Text(description)
+                .font(.body)
+                .foregroundStyle(.primary)
+
+            Text(example)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+
+            Button(action: action) {
+                Label(buttonTitle, systemImage: systemImage)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(tint)
+            .disabled(isDisabled)
+        }
+        .padding(20)
+        .background(.background, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .padding(.horizontal)
     }
 }
 
@@ -141,10 +252,11 @@ private struct StoredItemRow: View {
     let subtitle: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(item.name)
                 .font(.headline)
             Text(item.locationText)
+                .font(.body)
                 .foregroundStyle(.primary)
             if !subtitle.isEmpty {
                 Text(subtitle)
@@ -153,7 +265,7 @@ private struct StoredItemRow: View {
                     .lineLimit(2)
             }
         }
-        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

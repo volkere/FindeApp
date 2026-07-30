@@ -18,6 +18,10 @@
 		001000000000000000000009 /* IntentParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 002000000000000000000009 /* IntentParserTests.swift */; };
 		00100000000000000000000A /* SearchServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00200000000000000000000A /* SearchServiceTests.swift */; };
 		00100000000000000000000B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00200000000000000000000C /* Assets.xcassets */; };
+		00100000000000000000000C /* ParsedFinderCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00200000000000000000000D /* ParsedFinderCommand.swift */; };
+		00100000000000000000000D /* LocalUnderstandingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00200000000000000000000E /* LocalUnderstandingService.swift */; };
+		00100000000000000000000E /* ParsedFinderCommandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00200000000000000000000F /* ParsedFinderCommandTests.swift */; };
+		00100000000000000000000F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 002000000000000000000010 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,6 +47,10 @@
 		00200000000000000000000A /* SearchServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchServiceTests.swift; sourceTree = "<group>"; };
 		00200000000000000000000B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		00200000000000000000000C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		00200000000000000000000D /* ParsedFinderCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsedFinderCommand.swift; sourceTree = "<group>"; };
+		00200000000000000000000E /* LocalUnderstandingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalUnderstandingService.swift; sourceTree = "<group>"; };
+		00200000000000000000000F /* ParsedFinderCommandTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsedFinderCommandTests.swift; sourceTree = "<group>"; };
+		002000000000000000000010 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		006000000000000000000001 /* FindeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FindeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		006000000000000000000002 /* FindeAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FindeAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -79,6 +87,7 @@
 			children = (
 				002000000000000000000001 /* FindeApp.swift */,
 				00200000000000000000000B /* Info.plist */,
+				002000000000000000000010 /* PrivacyInfo.xcprivacy */,
 				00200000000000000000000C /* Assets.xcassets */,
 				008000000000000000000003 /* Models */,
 				008000000000000000000004 /* Services */,
@@ -92,6 +101,7 @@
 			isa = PBXGroup;
 			children = (
 				002000000000000000000002 /* StoredItem.swift */,
+				00200000000000000000000D /* ParsedFinderCommand.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -103,6 +113,7 @@
 				002000000000000000000004 /* IntentParser.swift */,
 				002000000000000000000005 /* SearchService.swift */,
 				002000000000000000000006 /* AnswerSpeaker.swift */,
+				00200000000000000000000E /* LocalUnderstandingService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -128,6 +139,7 @@
 			children = (
 				002000000000000000000009 /* IntentParserTests.swift */,
 				00200000000000000000000A /* SearchServiceTests.swift */,
+				00200000000000000000000F /* ParsedFinderCommandTests.swift */,
 			);
 			path = FindeAppTests;
 			sourceTree = "<group>";
@@ -224,6 +236,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				00100000000000000000000B /* Assets.xcassets in Resources */,
+				00100000000000000000000F /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -247,6 +260,8 @@
 				001000000000000000000004 /* IntentParser.swift in Sources */,
 				001000000000000000000005 /* SearchService.swift in Sources */,
 				001000000000000000000006 /* AnswerSpeaker.swift in Sources */,
+				00100000000000000000000C /* ParsedFinderCommand.swift in Sources */,
+				00100000000000000000000D /* LocalUnderstandingService.swift in Sources */,
 				001000000000000000000007 /* FinderViewModel.swift in Sources */,
 				001000000000000000000008 /* ContentView.swift in Sources */,
 			);
@@ -258,6 +273,7 @@
 			files = (
 				001000000000000000000009 /* IntentParserTests.swift in Sources */,
 				00100000000000000000000A /* SearchServiceTests.swift in Sources */,
+				00100000000000000000000E /* ParsedFinderCommandTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -323,7 +339,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -378,7 +394,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -397,13 +413,13 @@
 				DEVELOPMENT_TEAM = PNGJ6LM7JS;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FindeApp/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.local.FindeApp;
+				PRODUCT_BUNDLE_IDENTIFIER = com.volkere.finde;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -423,13 +439,13 @@
 				DEVELOPMENT_TEAM = PNGJ6LM7JS;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FindeApp/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.local.FindeApp;
+				PRODUCT_BUNDLE_IDENTIFIER = com.volkere.finde;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -448,7 +464,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -471,7 +487,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

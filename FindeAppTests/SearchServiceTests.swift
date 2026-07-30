@@ -45,4 +45,21 @@ final class SearchServiceTests: XCTestCase {
 
         XCTAssertNil(result)
     }
+
+    func testFindsItemBySemanticAlias() {
+        let item = StoredItem(
+            name: "Gürtellochpresse",
+            locationText: "im Gartenhaus",
+            contextText: "Die Gürtellochpresse liegt im Gartenhaus",
+            aliases: ["Werkzeug fuer Lederloecher"]
+        )
+
+        let result = searchService.rankedMatches(
+            for: "Lochwerkzeug",
+            aliases: ["Werkzeug fuer Lederloecher"],
+            in: [item]
+        ).first
+
+        XCTAssertEqual(result?.item.name, "Gürtellochpresse")
+    }
 }

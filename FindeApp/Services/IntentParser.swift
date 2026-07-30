@@ -2,8 +2,8 @@ import Foundation
 import NaturalLanguage
 
 enum FinderIntent: Equatable {
-    case storeItem(itemName: String, location: String, originalText: String)
-    case findItem(query: String, originalText: String)
+    case storeItem(itemName: String, location: String, originalText: String, aliases: [String])
+    case findItem(query: String, originalText: String, aliases: [String])
     case unknown(originalText: String)
 }
 
@@ -42,7 +42,7 @@ struct IntentParser {
             let location = cleanedLocation(match[1])
 
             if !itemName.isEmpty, !location.isEmpty {
-                return .storeItem(itemName: itemName, location: location, originalText: text)
+                return .storeItem(itemName: itemName, location: location, originalText: text, aliases: [])
             }
         }
 
@@ -63,7 +63,7 @@ struct IntentParser {
 
             let query = cleanedItemName(match[0])
             if !query.isEmpty {
-                return .findItem(query: query, originalText: text)
+                return .findItem(query: query, originalText: text, aliases: [])
             }
         }
 

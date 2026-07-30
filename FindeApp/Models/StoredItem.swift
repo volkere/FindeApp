@@ -31,10 +31,14 @@ final class StoredItem {
         self.updatedAt = updatedAt
     }
 
-    func updateLocation(_ location: String, context: String) {
+    func updateLocation(_ location: String, context: String, aliases newAliases: [String] = []) {
         locationText = location.trimmedForStorage
         contextText = context.trimmedForStorage
         normalizedName = TextNormalizer.normalizedSearchText(name)
+        aliases = (aliases + newAliases)
+            .map(\.trimmedForStorage)
+            .filter { !$0.isEmpty }
+            .uniquedPreservingOrder()
         updatedAt = .now
     }
 }

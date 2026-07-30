@@ -44,7 +44,7 @@ final class SpeechService: ObservableObject {
         }
 
         let microphoneAllowed = await withCheckedContinuation { continuation in
-            AVAudioSession.sharedInstance().requestRecordPermission { allowed in
+            AVAudioApplication.requestRecordPermission { allowed in
                 continuation.resume(returning: allowed)
             }
         }
@@ -55,6 +55,7 @@ final class SpeechService: ObservableObject {
     }
 
     func startTranscribing(
+        contextualStrings: [String] = [],
         onPartial: @escaping (String) -> Void,
         onFinal: @escaping (String) -> Void
     ) throws {
@@ -70,6 +71,8 @@ final class SpeechService: ObservableObject {
 
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
+        request.taskHint = .dictation
+        request.contextualStrings = speechContext(from: contextualStrings)
         if recognizer.supportsOnDeviceRecognition {
             request.requiresOnDeviceRecognition = true
         }
@@ -79,6 +82,10 @@ final class SpeechService: ObservableObject {
         let recordingFormat = inputNode.outputFormat(forBus: 0)
         inputNode.removeTap(onBus: 0)
         inputNode.installTap(onBus: 0, bufferSize: 1_024, format: recordingFormat) { [weak request] buffer, _ in
+            guard buffer.frameLength > 0 else {
+                return
+            }
+
             request?.append(buffer)
         }
 
@@ -120,5 +127,27 @@ final class SpeechService: ObservableObject {
         recognitionRequest = nil
         recognitionTask = nil
         isRecording = false
+    }
+
+    private func speechContext(from contextualStrings: [String]) -> [String] {
+        let defaultVocabulary = [
+            "Finde",
+            "Gürtellochpresse",
+            "Guertellochpresse",
+            "Lochzange",
+            "Presse",
+            "Gartenhaus",
+            "Werkzeugwand",
+            "Werkzeug",
+            "Akkuschrauber",
+            "Kellerregal",
+            "Reisepass",
+            "Schublade"
+        ]
+
+        return (defaultVocabulary + contextualStrings)
+            .map(\.trimmedForStorage)
+            .filter { !$0.isEmpty }
+            .uniquedPreservingOrder()
     }
 }

@@ -19,7 +19,9 @@ Die App antwortet dann mit dem gespeicherten Ort.
 - Ablageorte per Texteingabe oder Spracheingabe speichern.
 - Gegenstaende per Texteingabe oder Spracheingabe wiederfinden.
 - Lokale Speicherung mit SwiftData.
-- Lokale deutsche Satzanalyse fuer typische Ablage- und Suchsaetze.
+- Lokales KI-Verstehen mit Apple Foundation Models, sofern auf dem Geraet verfuegbar.
+- Regelbasierter Parser-Fallback fuer nicht unterstuetzte Geraete oder nicht bereite Modelle.
+- Semantische Aliase fuer bessere Suche nach Umschreibungen.
 - Sprachausgabe der Antwort mit `AVSpeechSynthesizer`.
 - Kein eigener Server und keine Cloud-KI.
 - App-Icon im iOS-Asset-Katalog.
@@ -33,10 +35,12 @@ FindeApp/
   Info.plist
   Assets.xcassets/
   Models/
+    ParsedFinderCommand.swift
     StoredItem.swift
   Services/
     AnswerSpeaker.swift
     IntentParser.swift
+    LocalUnderstandingService.swift
     SearchService.swift
     SpeechService.swift
   ViewModels/
@@ -45,13 +49,15 @@ FindeApp/
     ContentView.swift
 FindeAppTests/
   IntentParserTests.swift
+  ParsedFinderCommandTests.swift
   SearchServiceTests.swift
 ```
 
 ## Voraussetzungen
 
 - macOS mit Xcode 26.6 oder neuer.
-- iOS 17 oder neuer als Deployment Target.
+- iOS 26 oder neuer als Deployment Target, weil `FoundationModels.framework` genutzt wird.
+- Apple Intelligence beziehungsweise das lokale Systemmodell muss auf dem Zielgeraet verfuegbar und bereit sein, sonst nutzt die App automatisch den Parser-Fallback.
 - Fuer echte Spracheingabe ein echtes iPhone empfohlen.
 - Fuer Installation auf einem iPhone muss in Xcode ein Apple-Developer-Team bei `Signing & Capabilities` gesetzt sein.
 
@@ -104,6 +110,7 @@ Ich suche den Reisepass
 ```
 
 Die App sucht zuerst nach exakten Treffern, danach nach Teiltreffern. Dadurch kann `Presse` auch `Guertellochpresse` finden.
+Wenn das lokale KI-Verstehen aktiv ist, kann die App zusaetzlich Umschreibungen als Aliase nutzen, zum Beispiel `Werkzeug fuer Lederloecher` fuer `Guertellochpresse`.
 
 ### Spracheingabe
 
@@ -115,11 +122,12 @@ Im Simulator ist die Spracheingabe je nach macOS- und Xcode-Konfiguration einges
 
 ## Architektur
 
-Die App ist bewusst lokal und einfach gehalten:
+Die App bleibt lokal, nutzt aber zwei Stufen fuer Sprachverstehen:
 
 ```text
 Sprache/Text
-  -> IntentParser
+  -> LocalUnderstandingService
+  -> IntentParser als Fallback
   -> FinderViewModel
   -> SwiftData StoredItem
   -> SearchService
@@ -137,9 +145,29 @@ Sprache/Text
 - `aliases`: optionale Alternativnamen.
 - `createdAt` und `updatedAt`.
 
+### `ParsedFinderCommand`
+
+`ParsedFinderCommand` ist das Codable-Zwischenformat fuer lokale LLM-Antworten. Die App akzeptiert nur strukturierte Daten mit:
+
+- `intent`: `storeItem`, `findItem` oder `unknown`.
+- `itemName`: Gegenstand fuer Speichervorgaenge.
+- `location`: Ablageort fuer Speichervorgaenge.
+- `query`: Suchbegriff fuer Abfragen.
+- `aliases`: optionale Synonyme oder Umschreibungen.
+- `confidence`: Vertrauenswert. Werte unter `0.60` werden verworfen und fallen auf den Parser zurueck.
+
+### `LocalUnderstandingService`
+
+`LocalUnderstandingService` verwendet `FoundationModels.LanguageModelSession`, um deutsche Transkripte lokal semantisch zu verstehen. Der Service:
+
+- prueft `SystemLanguageModel.default.availability`,
+- erzeugt streng strukturierte JSON-Intents,
+- dekodiert diese in `ParsedFinderCommand`,
+- faellt bei Fehlern, niedriger Confidence oder nicht verfuegbarem Modell auf den Parser zurueck.
+
 ### `IntentParser`
 
-`IntentParser` erkennt lokale deutsche Speicher- und Suchsaetze. Er unterscheidet:
+`IntentParser` erkennt lokale deutsche Speicher- und Suchsaetze ohne LLM. Er bleibt als deterministischer Fallback erhalten und unterscheidet:
 
 - `storeItem`: Gegenstand und Ort speichern.
 - `findItem`: Gegenstand suchen.
@@ -153,6 +181,7 @@ Sprache/Text
 - Teiltreffer,
 - Token-Treffer,
 - einfacher Levenshtein-Aehnlichkeit.
+- semantischen Alias-Treffern, wenn das lokale KI-Verstehen passende Aliase geliefert oder gespeichert hat.
 
 ### `SpeechService`
 
@@ -195,6 +224,20 @@ xcodebuild \
   build-for-testing
 ```
 
+## App Store Vorbereitung
+
+Die vorbereiteten App-Store-Texte, Datenschutzantworten, Review-Hinweise und Screenshot-Checkliste liegen in:
+
+```text
+AppStore/AppStoreMetadata.md
+```
+
+Aktuelle produktive Bundle ID:
+
+```text
+com.volkere.finde
+```
+
 ## Troubleshooting
 
 ### Gespeicherter Gegenstand erscheint nicht
@@ -210,6 +253,7 @@ xcodebuild \
 - Zuerst pruefen, ob der Gegenstand unter `Gemerkte Dinge` steht.
 - Dann eine kurze Frage stellen, zum Beispiel `Wo ist die Presse?`.
 - Bei zusammengesetzten Woertern reicht oft ein Teilwort, zum Beispiel `Presse` fuer `Guertellochpresse`.
+- Wenn `Regelbasierter Modus` angezeigt wird, ist das lokale Systemmodell nicht verfuegbar; einfache Saetze funktionieren trotzdem ueber den Fallback.
 
 ### Spracheingabe reagiert nicht
 
@@ -226,7 +270,8 @@ xcodebuild \
 
 ## Grenzen der aktuellen Version
 
-- Die Sprachinterpretation ist regelbasiert und lokal. Sehr freie Formulierungen werden nicht immer erkannt.
+- Das lokale KI-Verstehen haengt von `FoundationModels`/Apple Intelligence und der Geraeteverfuegbarkeit ab.
+- Wenn das Systemmodell nicht bereit ist, arbeitet die App im regelbasierten Modus weiter.
 - Es gibt noch keine Siri-Shortcut-Integration.
 - Es gibt noch keine Fotos oder Raumkarten fuer Ablageorte.
 - Die App synchronisiert noch nicht zwischen Geraeten.
@@ -235,5 +280,6 @@ xcodebuild \
 
 - App Intents fuer Siri Shortcuts ergaenzen.
 - Synonyme und Aliase in der UI bearbeitbar machen.
+- Sobald Apple Core AI als separates Framework im SDK bereitstellt, kann ein eigenes Core-AI-Sprachmodell als Provider fuer die lokale Verstehensschicht ergaenzt werden.
 - Optional Fotos zu Gegenstaenden oder Ablageorten speichern.
 - Import/Export oder iCloud-Sync ergaenzen.

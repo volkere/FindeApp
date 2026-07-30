@@ -12,7 +12,8 @@ final class IntentParserTests: XCTestCase {
             .storeItem(
                 itemName: "Gürtellochpresse",
                 location: "in das Gartenhaus an der Werkzeugwand",
-                originalText: "Ich habe die Gürtellochpresse in das Gartenhaus an der Werkzeugwand abgelegt"
+                originalText: "Ich habe die Gürtellochpresse in das Gartenhaus an der Werkzeugwand abgelegt",
+                aliases: []
             )
         )
     }
@@ -25,7 +26,8 @@ final class IntentParserTests: XCTestCase {
             .storeItem(
                 itemName: "Akkuschrauber",
                 location: "im Kellerregal",
-                originalText: "Der Akkuschrauber liegt im Kellerregal."
+                originalText: "Der Akkuschrauber liegt im Kellerregal.",
+                aliases: []
             )
         )
     }
@@ -38,7 +40,8 @@ final class IntentParserTests: XCTestCase {
             .storeItem(
                 itemName: "Presse",
                 location: "im Gartenhaus an der Werkzeugwand",
-                originalText: "Ich habe die Presse im Gartenhaus an der Werkzeugwand"
+                originalText: "Ich habe die Presse im Gartenhaus an der Werkzeugwand",
+                aliases: []
             )
         )
     }
@@ -51,7 +54,8 @@ final class IntentParserTests: XCTestCase {
             .storeItem(
                 itemName: "Presse",
                 location: "ins Gartenhaus",
-                originalText: "Ich lege die Presse ins Gartenhaus"
+                originalText: "Ich lege die Presse ins Gartenhaus",
+                aliases: []
             )
         )
     }
@@ -61,7 +65,7 @@ final class IntentParserTests: XCTestCase {
 
         XCTAssertEqual(
             intent,
-            .findItem(query: "Presse", originalText: "Wo ist die Presse?")
+            .findItem(query: "Presse", originalText: "Wo ist die Presse?", aliases: [])
         )
     }
 
@@ -70,7 +74,7 @@ final class IntentParserTests: XCTestCase {
 
         XCTAssertEqual(
             intent,
-            .findItem(query: "Akkuschrauber", originalText: "Wo habe ich den Akkuschrauber hingelegt?")
+            .findItem(query: "Akkuschrauber", originalText: "Wo habe ich den Akkuschrauber hingelegt?", aliases: [])
         )
     }
 }

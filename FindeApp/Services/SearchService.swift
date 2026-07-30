@@ -62,6 +62,31 @@ struct SearchService {
         }
     }
 
+    func rankedMatches(for query: String, aliases: [String], in items: [StoredItem]) -> [SearchResult] {
+        let terms = ([query] + aliases)
+            .map(\.trimmedForStorage)
+            .filter { !$0.isEmpty }
+            .uniquedPreservingOrder()
+
+        var bestByItemID: [UUID: SearchResult] = [:]
+
+        for term in terms {
+            for result in rankedMatches(for: term, in: items) {
+                if let existing = bestByItemID[result.item.id], existing.score >= result.score {
+                    continue
+                }
+                bestByItemID[result.item.id] = result
+            }
+        }
+
+        return bestByItemID.values.sorted {
+            if $0.score == $1.score {
+                return $0.item.updatedAt > $1.item.updatedAt
+            }
+            return $0.score > $1.score
+        }
+    }
+
     func bestMatch(for query: String, in items: [StoredItem]) -> SearchResult? {
         rankedMatches(for: query, in: items).first
     }
