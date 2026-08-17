@@ -1,0 +1,24 @@
+Mankei-Modellfamilie — Kurzüberblick
+
+Mankei ist eine deutsche Modellfamilie von Keyvan AI, trainiert für souveränen Betrieb on-premise.
+
+Mankei-1B-Chat:
+- Deutsches Chat-Sprachmodell mit etwa 1 Milliarde Parametern.
+- Läuft gut auf der CPU, besonders als GGUF-Quantisierung.
+- Empfohlenes Sampling: temperature 0.7, top_p 0.9, repetition_penalty 1.15.
+
+Mankei-326M-Embedder:
+- Text-Embedder für Retrieval und RAG.
+- Queries mit „query: " prefixen, Passagen mit „passage: ".
+- Last-Token-Pooling und Cosine-Similarity für die Suche.
+
+Mankei-326M-Reranker:
+- Cross-Encoder für die Feinsortierung von Retrieval-Kandidaten.
+- Format: „Frage: …\nPassage: …"
+- Höhere Scores bedeuten relevantere Passagen.
+
+Typische RAG-Pipeline:
+1. Dokumente in Chunks teilen und mit dem Embedder vektorisieren.
+2. Bei einer Frage die ähnlichsten Chunks per Embedding-Suche holen.
+3. Top-k-Kandidaten mit dem Reranker neu sortieren.
+4. Die besten Passagen als Kontext an das Chat-Modell geben.

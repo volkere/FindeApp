@@ -1,0 +1,21 @@
+Hein Blöd — FindeApp Wissen
+
+Diese Notizen beschreiben die Finde-App, die Ablageorte von Gegenständen merkt.
+
+Speichern:
+- Sage Sätze wie „Ich habe die Gürtellochpresse im Gartenhaus an der Werkzeugwand abgelegt."
+- Die App erkennt Gegenstand und Ort und speichert beides lokal mit SwiftData.
+
+Suchen:
+- Frage zum Beispiel „Wo ist die Presse?" oder „Wo habe ich den Akkuschrauber hingelegt?"
+- Die Suche findet auch Teilbegriffe, zum Beispiel „Presse" für „Gürtellochpresse".
+
+Technik:
+- Die App läuft komplett lokal auf dem iPhone.
+- Für Sprachverstehen nutzt sie Apple Foundation Models, falls verfügbar.
+- Ohne lokales Systemmodell greift ein regelbasierter Parser als Fallback.
+
+Grenzen:
+- Keine Cloud-Synchronisation zwischen Geräten.
+- Keine Fotos oder Raumkarten für Ablageorte.
+- Das lokale KI-Verstehen hängt von Apple Intelligence ab.
