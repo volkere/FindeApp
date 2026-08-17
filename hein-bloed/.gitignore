@@ -1,0 +1,6 @@
+models/
+data/vector_store/
+__pycache__/
+*.pyc
+.venv/
+venv/

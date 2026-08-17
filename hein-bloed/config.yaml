@@ -1,0 +1,31 @@
+agent:
+  name: "Hein Blöd"
+  language: de
+
+models:
+  chat_gguf_repo: "keyvan-ai/Mankei-1B-Chat-GGUF"
+  chat_gguf_file: "Mankei-1B-Chat-q4_k_m.gguf"
+  chat_transformers_repo: "keyvan-ai/Mankei-1B-Chat"
+  embedder_repo: "keyvan-ai/Mankei-326M-Embedder"
+  reranker_repo: "keyvan-ai/Mankei-326M-Reranker"
+
+inference:
+  backend: gguf
+  n_ctx: 4096
+  n_threads: 4
+  temperature: 0.7
+  top_p: 0.9
+  repetition_penalty: 1.15
+  max_new_tokens: 256
+
+rag:
+  enabled: true
+  top_k_retrieval: 12
+  top_k_rerank: 3
+  chunk_size: 400
+  chunk_overlap: 80
+
+paths:
+  models_dir: models
+  knowledge_dir: data/knowledge
+  vector_store: data/vector_store

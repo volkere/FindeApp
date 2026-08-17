@@ -1,0 +1,10 @@
+torch>=2.2.0
+transformers>=4.44.0
+huggingface-hub>=0.24.0
+llama-cpp-python>=0.3.0
+numpy>=1.26.0
+rich>=13.7.0
+pyyaml>=6.0.0
+
+# CPU-only PyTorch (kleinerer Download, kein CUDA nötig):
+# pip install torch --index-url https://download.pytorch.org/whl/cpu
